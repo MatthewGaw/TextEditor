@@ -3,7 +3,7 @@ import pygame
 from Runner import run_code
 
 class CommandLine:
-    def __init__(self, font):
+    def __init__(self, font, scale = 1.0):
         self.font = font
 
     def open(self, screen, clock, editor_text):
@@ -98,20 +98,20 @@ class CommandLine:
             elif state == "GET_PATH":
                 prompt = "Path (starts at parent directory): "
 
-            prompt_surface = self.font.render(prompt, True, (169, 169, 169))
-            cmd_surface = self.font.render(cmd_text, True, (255, 255, 255))
+            prompt_surface, prompt_rect = self.font.render(prompt, True, (169, 169, 169))
+            cmd_surface, cmd_rect= self.font.render(cmd_text, True, (255, 255, 255))
 
-            prompt_x = 10
+            prompt_x = int(10 * self.scale)
             cmd_x = prompt_x + prompt_surface.get_width()
-            y_pos = 25
+            y_pos = int(25 * self.scale)
 
             screen.blit(prompt_surface, (prompt_x, y_pos))
             screen.blit(cmd_surface, (cmd_x, y_pos))
 
             if (pygame.time.get_ticks() // 500) % 2 == 0:
                 sub_text = cmd_text[:cursor_index]
-                cx = cmd_x + self.font.size(sub_text)[0]
-                line_height = self.font.get_linesize()
+                cx = cmd_x + self.font.get_rect(sub_text).width
+                line_height = self.font.get_sized_height()
                 pygame.draw.line(screen, (255, 255, 255), (cx, y_pos), (cx, y_pos + line_height), 2)
 
             pygame.display.flip()
