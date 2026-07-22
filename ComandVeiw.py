@@ -1,12 +1,14 @@
 import os
 import pygame
 from Runner import run_code
+from Constants import *
 
 class CommandLine:
     def __init__(self, font, scale = 1.0):
         self.font = font
+        self.scale = scale
 
-    def open(self, screen, clock, editor_text):
+    def open(self, screen, clock, editor_text, window):
         cmd_text = ""
         cursor_index = 0
         active = True
@@ -89,7 +91,7 @@ class CommandLine:
                     elif event.key == pygame.K_RIGHT:
                         cursor_index = min(len(cmd_text), cursor_index + 1)
 
-            screen.fill((0, 0, 0))
+            screen.fill(MAIN_BACKGROUND)
 
             if state == "COMMAND":
                 prompt = "> "
@@ -98,8 +100,8 @@ class CommandLine:
             elif state == "GET_PATH":
                 prompt = "Path (starts at parent directory): "
 
-            prompt_surface, prompt_rect = self.font.render(prompt, True, (169, 169, 169))
-            cmd_surface, cmd_rect= self.font.render(cmd_text, True, (255, 255, 255))
+            prompt_surface, prompt_rect = self.font.render(prompt, CMD_GREY)
+            cmd_surface, cmd_rect= self.font.render(cmd_text, MAIN_FONT_WHITE)
 
             prompt_x = int(10 * self.scale)
             cmd_x = prompt_x + prompt_surface.get_width()
@@ -112,9 +114,9 @@ class CommandLine:
                 sub_text = cmd_text[:cursor_index]
                 cx = cmd_x + self.font.get_rect(sub_text).width
                 line_height = self.font.get_sized_height()
-                pygame.draw.line(screen, (255, 255, 255), (cx, y_pos), (cx, y_pos + line_height), 2)
+                pygame.draw.line(screen, MAIN_FONT_WHITE, (cx, y_pos), (cx, y_pos + line_height), 2)
 
-            pygame.display.flip()
+            window.flip()
             clock.tick(60)
 
         return editor_text
