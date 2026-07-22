@@ -12,12 +12,12 @@ pip uninstall pygame
 
 # How to use
 Most controls like a normal text editor
-Arrow Keys for navigation
-Copy - ⌘ + c (MacOS) ctrl + c (Windows/Linux)
-Paste - ⌘ + v (MacOS) ctrl + v (Windows/Linux)
-Cut - ⌘ + x (MacOS) ctrl + x (Windows/Linux)
-Select all - ⌘ + a (MacOS) ctrl + a (Windows/Linux)
-Select text - shift + arrow key
+Arrow Keys for navigation  
+Copy - ⌘ + c (MacOS) ctrl + c (Windows/Linux)  
+Paste - ⌘ + v (MacOS) ctrl + v (Windows/Linux)  
+Cut - ⌘ + x (MacOS) ctrl + x (Windows/Linux)  
+Select all - ⌘ + a (MacOS) ctrl + a (Windows/Linux)  
+Select text - shift + arrow key  
 ## Windows/Linux edits
 At the start of KeyDetection.py there is a part that needs to be changed for this to work on Windows or Linux. What you need to do is outlined in the comment.
 ## Deleting
