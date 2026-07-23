@@ -20,6 +20,8 @@ scale = screen.get_width() / logicsize[0]
 clock = pygame.time.Clock()
 running = True
 
+pygame.key.set_repeat(500, 50)
+
 text = "" 
 cursor_index = 0
 selection_start = None
