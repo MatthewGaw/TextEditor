@@ -5,6 +5,7 @@ from Letters import Characters
 from KeyDetection import detectkey
 from ComandVeiw import CommandLine
 from Constants import *
+from TokeniseLogic import tokenize_text
 
 pygame.init()
 pygame.freetype.init()
@@ -29,6 +30,9 @@ mainfont.pad = True
 
 CV = CommandLine(mainfont, scale)
 
+cached_tokens = []
+last_tokenized_text = None
+
 while running:
     events = pygame.event.get()
     for event in events:
@@ -37,6 +41,10 @@ while running:
 
     text, cursor_index, selection_start, openCV = detectkey(events, text, cursor_index, selection_start, screen)
 
+    if text != last_tokenized_text:
+        cached_tokens = tokenize_text(text)
+        last_tokenized_text = text
+
     if openCV:
         text = CV.open(screen, clock, text, window)
         cursor_index = len(text)
@@ -44,7 +52,7 @@ while running:
 
     screen.fill(MAIN_BACKGROUND)
     
-    char = Characters(text, cursor_index, selection_start)
+    char = Characters(text, cursor_index, selection_start, cached_tokens)
     char.draw(screen, mainfont)
 
     window.flip()

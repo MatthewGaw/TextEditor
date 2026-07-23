@@ -1,6 +1,18 @@
+import tokenize
+
 MAIN_BACKGROUND = (37, 37, 37)
 MAIN_FONT_WHITE = (212, 212, 240)
 MAIN_FONT_SIZE = 12
 SCREEN_SIZE = (1024, 664)
 CMD_GREY = (169, 169, 169)
 SELECTION_COLOR = (38, 79, 120)  
+
+TOKEN_COLORS = {
+    tokenize.STRING: (206, 145, 120),
+    tokenize.COMMENT: (106, 153, 85),
+    tokenize.NUMBER: (181, 206, 168),
+    tokenize.OP: (212, 212, 212),
+}
+
+KEYWORD_COLOR = (197, 134, 192)
+DEFAULT_COLOR = MAIN_FONT_WHITE

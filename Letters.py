@@ -2,10 +2,11 @@ import pygame
 from Constants import MAIN_FONT_WHITE, SELECTION_COLOR
 
 class Characters:
-    def __init__(self, text, cursor_index, selection_start, scale = 1.0):
+    def __init__(self, text, cursor_index, selection_start, tokens=None, scale=1.0):
         self.text = text
         self.cursor_index = cursor_index
         self.selection_start = selection_start
+        self.tokens = tokens or []
         self.scale = scale
 
     def draw(self, screen, font):
@@ -44,8 +45,7 @@ class Characters:
             linenumber_surface, _ = font.render(linenum, (169, 169, 169))
             screen.blit(linenumber_surface, (line_num_x, current_y))
 
-            text_surface, _ = font.render(line, (255, 255, 255))
-            screen.blit(text_surface, (text_x, current_y))
+            self.DrawLineTokens(screen, font, line, line_start, text_x, current_y)
 
             line_length = len(line)
             if current_char_count <= self.cursor_index <= current_char_count + line_length:
@@ -60,3 +60,28 @@ class Characters:
         if show_cursor and cursor_pos:
             cx, cy = cursor_pos
             pygame.draw.line(screen, (255, 255, 255), (cx, cy), (cx, cy + line_height), 3)
+
+    def DrawLineTokens(self, screen, font, line, line_start, text_x, current_y):
+        if not line:
+            return
+
+        colors = [MAIN_FONT_WHITE] * len(line)
+
+        for start_flat, end_flat, color in self.tokens:
+            seg_start = max(start_flat, line_start) - line_start
+            seg_end = min(end_flat, line_start + len(line)) - line_start
+
+            if seg_start < seg_end:
+                for idx in range(max(seg_start, 0), min(seg_end, len(line))):
+                    colors[idx] = color
+
+        x_offset = 0
+        run_start = 0
+
+        for idx in range(1, len(line) + 1):
+            if idx == len(line) or colors[idx] != colors[run_start]:
+                segment = line[run_start:idx]
+                surface, _ = font.render(segment, colors[run_start])
+                screen.blit(surface, (text_x + x_offset, current_y))
+                x_offset += font.get_rect(segment).width
+                run_start = idx
