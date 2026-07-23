@@ -1,7 +1,8 @@
 import pygame
 import pyperclip
+from Constants import UNDO_LIMIT
 
-def detectkey(events, text, cursor_index, selection_start, screen):
+def detectkey(events, text, cursor_index, selection_start, undo_stack, screen):
     openCV = False
     
     for event in events:
@@ -10,8 +11,9 @@ def detectkey(events, text, cursor_index, selection_start, screen):
         cmd_held = mods & pygame.KMOD_META #FOR WINDOWS/LINUX USERS: cange to KMOD_CTRL for it to work
 
         if event.type == pygame.TEXTINPUT:
+            undo(undo_stack, text, cursor_index, selection_start)
             if selection_start is not None:
-                    text, cursor_index = _delete_selection(text, cursor_index, selection_start)
+                    text, cursor_index = delete_selection(text, cursor_index, selection_start)
                     selection_start = None
             text = text[:cursor_index] + event.text + text[cursor_index:]
             cursor_index += len(event.text)
@@ -27,14 +29,17 @@ def detectkey(events, text, cursor_index, selection_start, screen):
 
             elif cmd_held and event.key == pygame.K_x:
                 if selection_start is not None:
+                    undo(undo_stack, text, cursor_index, selection_start)
                     start, end = sorted((selection_start, cursor_index))
                     pyperclip.copy(text[start:end])
+                    text = text[:start] + text[end:]
                     cursor_index = start
                     selection_start = None
 
             elif cmd_held and event.key == pygame.K_v:
+                undo(undo_stack, text, cursor_index, selection_start)
                 if selection_start is not None:
-                    text, cursor_index = _delete_selection(text, cursor_index, selection_start)
+                    text, cursor_index = delete_selection(text, cursor_index, selection_start)
                     selection_start = None 
                 pasted = pyperclip.paste()
                 text = text[:cursor_index] + pasted + text[cursor_index:]
@@ -44,17 +49,23 @@ def detectkey(events, text, cursor_index, selection_start, screen):
                 selection_start = 0
                 cursor_index = len(text)
 
+            elif cmd_held and event.key == pygame.K_z:
+                if undo_stack:
+                    text, cursor_index, selection_start = undo_stack.pop()
+
             elif event.key == pygame.K_BACKSPACE:
+                undo(undo_stack, text, cursor_index, selection_start)
                 if selection_start is not None:
-                    text, cursor_index = _delete_selection(text, cursor_index, selection_start)
+                    text, cursor_index = delete_selection(text, cursor_index, selection_start)
                     selection_start = None
                 if cursor_index > 0:
                     text = text[:cursor_index - 1] + text[cursor_index:]
                     cursor_index -= 1
                 
             elif event.key in (pygame.K_RETURN, pygame.K_KP_ENTER):
+                undo(undo_stack, text, cursor_index, selection_start)
                 if selection_start is not None:
-                    text, cursor_index = _delete_selection(text, cursor_index, selection_start)
+                    text, cursor_index = delete_selection(text, cursor_index, selection_start)
                     selection_start = None
                 text = text[:cursor_index] + "\n" + text[cursor_index:]
                 cursor_index += 1
@@ -88,14 +99,20 @@ def detectkey(events, text, cursor_index, selection_start, screen):
                 cursor_index = move_vertical(text, cursor_index, 1)
 
             elif event.key == pygame.K_TAB:
+                undo(undo_stack, text, cursor_index, selection_start)   # NEW
                 text += "  "
                 cursor_index = len(text)
 
-    return text, cursor_index, selection_start, openCV
+    return text, cursor_index, selection_start, undo_stack, openCV
 
-def _delete_selection(text, cursor_index, selection_start):
+def delete_selection(text, cursor_index, selection_start):
     start, end = sorted((selection_start, cursor_index))
     return text[:start] + text[end:], start
+
+def undo(undo_stack, text, cursor_index, selection_start):
+    undo_stack.append((text, cursor_index, selection_start))
+    if len(undo_stack) > UNDO_LIMIT:
+        undo_stack.pop(0)
 
 def move_vertical(text, cursor_index, direction):
     lines = text.split("\n")

@@ -26,6 +26,8 @@ text = ""
 cursor_index = 0
 selection_start = None
 
+undostack = []
+
 mainfont = pygame.freetype.SysFont("menlo", int(MAIN_FONT_SIZE * scale))
 mainfont.antialiased = True
 mainfont.pad = True
@@ -41,7 +43,7 @@ while running:
         if event.type == pygame.QUIT:
             running = False
 
-    text, cursor_index, selection_start, openCV = detectkey(events, text, cursor_index, selection_start, screen)
+    text, cursor_index, selection_start, undo_stack, openCV = detectkey(events, text, cursor_index, selection_start, undostack, screen)
 
     if text != last_tokenized_text:
         cached_tokens = tokenize_text(text)
