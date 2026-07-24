@@ -3,6 +3,9 @@ import pygame
 from Runner import run_code
 from Constants import *
 
+CONSTANTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Constants.py")
+TOKEN_TYPE_NAMES = ("STRING", "COMMENT", "NUMBER", "OP")
+
 class CommandLine:
     def __init__(self, font, scale = 1.0):
         self.font = font
@@ -16,6 +19,7 @@ class CommandLine:
         state = "COMMAND"
         action = ""
         file_name = ""
+        setting_name = ""
 
         while active:
             events = pygame.event.get()
@@ -45,9 +49,21 @@ class CommandLine:
                             if user_input == "run":
                                 run_code(editor_text)
                                 active = False 
+                            elif user_input == "settings":
+                                state = "SETTINGS_NAME"
+                            elif user_input == "help":
+                                state = "HELP"
                             elif user_input in ("save", "open"):
                                 action = user_input
                                 state = "GET_FILENAME"
+
+                        elif state == "SETTINGS_NAME":
+                            setting_name = user_input
+                            state = "SETTINGS_VALUE"
+
+                        elif state == "SETTINGS_VALUE":
+                            self.apply_setting_change(setting_name, user_input)
+                            active = False
 
                         elif state == "GET_FILENAME":
                             if user_input:
@@ -93,30 +109,79 @@ class CommandLine:
 
             screen.fill(MAIN_BACKGROUND)
 
-            if state == "COMMAND":
-                prompt = "> "
-            elif state == "GET_FILENAME":
-                prompt = "File Name: "
-            elif state == "GET_PATH":
-                prompt = "Path (starts at parent directory): "
+            if state == "HELP":
+                with open("Help.txt", "r") as f:
+                    help_text = f.read()
 
-            prompt_surface, prompt_rect = self.font.render(prompt, CMD_GREY)
-            cmd_surface, cmd_rect= self.font.render(cmd_text, MAIN_FONT_WHITE)
-
-            prompt_x = int(10 * self.scale)
-            cmd_x = prompt_x + prompt_surface.get_width()
-            y_pos = int(25 * self.scale)
-
-            screen.blit(prompt_surface, (prompt_x, y_pos))
-            screen.blit(cmd_surface, (cmd_x, y_pos))
-
-            if (pygame.time.get_ticks() // 500) % 2 == 0:
-                sub_text = cmd_text[:cursor_index]
-                cx = cmd_x + self.font.get_rect(sub_text).width
+                help_lines = help_text.split("\n")
                 line_height = self.font.get_sized_height()
-                pygame.draw.line(screen, MAIN_FONT_WHITE, (cx, y_pos), (cx, y_pos + line_height), 2)
+                start_x = int(10 * self.scale)
+                start_y = int(25 * self.scale)
+
+                for i, line in enumerate(help_lines):
+                    if line:
+                        line_surface, _ = self.font.render(line, CMD_GREY)
+                        screen.blit(line_surface, (start_x, start_y + i * line_height))
+
+            else:
+                if state == "COMMAND":
+                    prompt = "> "
+                elif state == "GET_FILENAME":
+                    prompt = "File Name: "
+                elif state == "GET_PATH":
+                    prompt = "Path (starts at parent directory): "
+                elif state == "SETTINGS_NAME":
+                    prompt = "Setting Name: "
+                elif state == "SETTINGS_VALUE":
+                    prompt = f"New value for {setting_name}: "
+
+                prompt_surface, prompt_rect = self.font.render(prompt, CMD_GREY)
+                cmd_surface, cmd_rect= self.font.render(cmd_text, MAIN_FONT_WHITE)
+
+                prompt_x = int(10 * self.scale)
+                cmd_x = prompt_x + prompt_surface.get_width()
+                y_pos = int(25 * self.scale)
+
+                screen.blit(prompt_surface, (prompt_x, y_pos))
+                screen.blit(cmd_surface, (cmd_x, y_pos))
+
+                if (pygame.time.get_ticks() // 500) % 2 == 0:
+                    sub_text = cmd_text[:cursor_index]
+                    cx = cmd_x + self.font.get_rect(sub_text).width
+                    line_height = self.font.get_sized_height()
+                    pygame.draw.line(screen, MAIN_FONT_WHITE, (cx, y_pos), (cx, y_pos + line_height), 2)
 
             window.flip()
             clock.tick(60)
 
         return editor_text
+
+    def apply_setting_change(self, setting_name, valueinput):
+        try:
+            value = valueinput
+        except (ValueError, SyntaxError):
+            value = valueinput
+
+        with open(CONSTANTS_PATH, "r") as f:
+            lines = f.readlines()
+
+        found = False
+        for i, line in enumerate(lines):
+            if setting_name in TOKEN_TYPE_NAMES:
+                if f"tokenize.{setting_name}:" in line:
+                    lines[i] = f"    tokenize.{setting_name}: {value},\n"
+                    found = True
+                    break
+            else:
+                stripped = line.strip()
+                if stripped.startswith(f"{setting_name} ") or stripped.startswith(f"{setting_name}="):
+                    lines[i] = f"{setting_name} = {value}\n"
+                    found = True
+                    break
+
+        if found:
+            with open(CONSTANTS_PATH, "w") as f:
+                f.writelines(lines)
+            print(f"Updated {setting_name} to {value}. Restart the editor for it to take effect.")
+        else:
+            print(f"Setting '{setting_name}' not found in Constants.py.")

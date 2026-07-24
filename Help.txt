@@ -1,0 +1,18 @@
+Command Tools:
+run - runs the code in the editor
+save - save the file to a path with file name
+open - opens a file form the designated path and file name (do not put the file name in to the path)
+settings - changes to the setting change veiw. listed below are the settings avlable to change (can also be seen in Constants.py):
+    MAIN_BACKGROUND
+    MAIN_FONT_WHITE
+    MAIN_FONT_SIZE
+    SCREEN_SIZE
+    CMD_GREY
+    SELECTION_COLOR
+    UNDO_LIMIT
+    Text Colours (you can drop the tokenise. part of the sttings):
+        STRING
+        COMMENT
+        NUMBER
+        OP
+        KEYWORD_COLOR
