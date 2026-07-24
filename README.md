@@ -8,7 +8,7 @@ pip install pygame-ce pyperclip
 pip uninstall pygame
 
 # How to use
-Most controls like a normal text editor
+Most controls like a normal text editor  
 Arrow Keys for navigation  
 Copy - ⌘ + c (MacOS) ctrl + c (Windows/Linux)  
 Paste - ⌘ + v (MacOS) ctrl + v (Windows/Linux)  
@@ -20,8 +20,8 @@ Select text - shift + arrow key
 ## Windows/Linux edits
 At the start of KeyDetection.py there is a part that needs to be changed for this to work on Windows or Linux. What you need to do is outlined in the comment.
 
-#Command Veiw
-Press ESC to accses the Command Veiw - tpyeing "help" will show all commands. All commands should be lowwer case.
+# Command Veiw
+Press ESC to accses the Command Veiw - tpyeing "help" will show all commands. All commands should be upper case with "_" between each word  (like in Constants.py).
 
 ## Running
 to run: Type "run" in the Command Veiw. This launches your code as a separate process; its output/errors will appear in the terminal you launched the editor from. (Output inside the pygame window will come soon)
