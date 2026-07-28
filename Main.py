@@ -28,6 +28,9 @@ selection_start = None
 
 undostack = []
 
+scroll_x = 0
+scroll_y = 0
+
 mainfont = pygame.freetype.SysFont("menlo", int(MAIN_FONT_SIZE * scale))
 mainfont.antialiased = True
 mainfont.pad = True
@@ -56,8 +59,9 @@ while running:
 
     screen.fill(MAIN_BACKGROUND)
     
-    char = Characters(text, cursor_index, selection_start, cached_tokens)
+    char = Characters(text, cursor_index, selection_start, cached_tokens, scale, scroll_x, scroll_y)
     char.draw(screen, mainfont)
+    scroll_x, scroll_y = char.scroll_x, char.scroll_y
 
     window.flip()
     clock.tick(60)

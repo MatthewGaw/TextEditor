@@ -2,65 +2,114 @@ import pygame
 from Constants import MAIN_FONT_WHITE, SELECTION_COLOR
 
 class Characters:
-    def __init__(self, text, cursor_index, selection_start, tokens=None, scale=1.0):
+    def __init__(self, text, cursor_index, selection_start, tokens=None, scale=1.0, scroll_x=0, scroll_y=0):
         self.text = text
         self.cursor_index = cursor_index
         self.selection_start = selection_start
         self.tokens = tokens or []
         self.scale = scale
+        self.scroll_x = scroll_x
+        self.scroll_y = scroll_y
 
     def draw(self, screen, font):
         line_height = font.get_sized_height()
         lines = self.text.split("\n")
-        
-        line_num_x = int(10 * self.scale)   
+
+        gutter_x = int(10 * self.scale)
         text_x = int(45 * self.scale)
         start_y = int(25 * self.scale)
-        
+
+        viewport_w = screen.get_width()
+        viewport_h = screen.get_height()
+
         show_cursor = (pygame.time.get_ticks() // 500) % 2 == 0
 
         sel_start = sel_end = None
         if self.selection_start is not None and self.selection_start != self.cursor_index:
             sel_start, sel_end = sorted((self.selection_start, self.cursor_index))
-        
+
+        current_char_count = 0
+        cursor_row = 0
+        cursor_col = 0
+        for i, line in enumerate(lines):
+            line_length = len(line)
+            if current_char_count <= self.cursor_index <= current_char_count + line_length:
+                cursor_row = i
+                cursor_col = self.cursor_index - current_char_count
+                break
+            current_char_count += line_length + 1
+
+        cursor_y_doc = start_y + cursor_row * line_height
+        cursor_x_doc = text_x + font.get_rect(lines[cursor_row][:cursor_col]).width
+
+        if cursor_y_doc - self.scroll_y < start_y:
+            self.scroll_y = cursor_y_doc - start_y
+        elif cursor_y_doc - self.scroll_y + line_height > viewport_h:
+            self.scroll_y = cursor_y_doc + line_height - viewport_h
+
+        cursor_margin = int(10 * self.scale)
+        if cursor_x_doc - self.scroll_x < text_x:
+            self.scroll_x = cursor_x_doc - text_x
+        elif cursor_x_doc - self.scroll_x + cursor_margin > viewport_w:
+            self.scroll_x = cursor_x_doc + cursor_margin - viewport_w
+
+        self.scroll_x = max(0, self.scroll_x)
+        self.scroll_y = max(0, self.scroll_y)
+
+        text_area = pygame.Rect(text_x, start_y, max(0, viewport_w - text_x), max(0, viewport_h - start_y))
+        screen.set_clip(text_area)
+
         current_char_count = 0
         cursor_pos = None
 
         for i, line in enumerate(lines):
-            current_y = start_y + (i * line_height)
+            doc_y = start_y + i * line_height
+            screen_y = doc_y - self.scroll_y
 
             line_start = current_char_count
             line_end = current_char_count + len(line)
+            line_length = len(line)
+
+            if screen_y + line_height < start_y or screen_y > viewport_h:
+                current_char_count += line_length + 1
+                continue
 
             if sel_start is not None and line_end >= sel_start and line_start <= sel_end:
                 local_start = max(sel_start, line_start) - line_start
                 local_end = min(sel_end, line_end) - line_start
                 pre_width = font.get_rect(line[:local_start]).width if local_start else 0
-                sel_width = font.get_rect(line[local_start:local_end]).width if local_end > local_start else 0 
+                sel_width = font.get_rect(line[local_start:local_end]).width if local_end > local_start else 0
                 if sel_width > 0:
-                    highlight_rect = pygame.Rect(text_x + pre_width, current_y, sel_width, line_height)
+                    highlight_rect = pygame.Rect(text_x + pre_width - self.scroll_x, screen_y, sel_width, line_height)
                     pygame.draw.rect(screen, SELECTION_COLOR, highlight_rect)
-            
-            linenum = str(i + 1)
-            linenumber_surface, _ = font.render(linenum, (169, 169, 169))
-            screen.blit(linenumber_surface, (line_num_x, current_y))
 
-            self.DrawLineTokens(screen, font, line, line_start, text_x, current_y)
+            self.DrawLineTokens(screen, font, line, line_start, text_x - self.scroll_x, screen_y)
 
-            line_length = len(line)
             if current_char_count <= self.cursor_index <= current_char_count + line_length:
                 col_index = self.cursor_index - current_char_count
                 sub_text = line[:col_index]
-                cx = text_x + font.get_rect(sub_text).width
-                cy = current_y
-                cursor_pos = (cx, cy)
+                cx = text_x - self.scroll_x + font.get_rect(sub_text).width
+                cursor_pos = (cx, screen_y)
 
             current_char_count += line_length + 1
+
+        screen.set_clip(None)
+
+        gutter_area = pygame.Rect(0, start_y, text_x, max(0, viewport_h - start_y))
+        screen.set_clip(gutter_area)
+        for i, line in enumerate(lines):
+            doc_y = start_y + i * line_height
+            screen_y = doc_y - self.scroll_y
+            if screen_y + line_height < start_y or screen_y > viewport_h:
+                continue
+            linenum = str(i + 1)
+            linenumber_surface, _ = font.render(linenum, (169, 169, 169))
+            screen.blit(linenumber_surface, (gutter_x, screen_y))
+        screen.set_clip(None)
 
         if show_cursor and cursor_pos:
             cx, cy = cursor_pos
             pygame.draw.line(screen, (255, 255, 255), (cx, cy), (cx, cy + line_height), 3)
-
     def DrawLineTokens(self, screen, font, line, line_start, text_x, current_y):
         if not line:
             return
