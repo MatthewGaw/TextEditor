@@ -10,7 +10,9 @@ settings - changes to the setting change veiw. listed below are the settings avl
     CMD_GREY
     SELECTION_COLOR
     UNDO_LIMIT
-    Text Colours (you can drop the tokenise. part of the sttings):
+    RUN_TIMEOUT
+
+    Text Colours (you can drop the tokenise. part of the settings):
         STRING
         COMMENT
         NUMBER

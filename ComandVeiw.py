@@ -1,6 +1,7 @@
 import os
 import pygame
 from Runner import run_code
+from OutputVeiw import OutputView
 from Constants import *
 
 CONSTANTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Constants.py")
@@ -10,6 +11,7 @@ class CommandLine:
     def __init__(self, font, scale = 1.0):
         self.font = font
         self.scale = scale
+        self.output_view = OutputView(font, scale)
 
     def open(self, screen, clock, editor_text, window):
         cmd_text = ""
@@ -47,7 +49,8 @@ class CommandLine:
 
                         if state == "COMMAND":
                             if user_input == "run":
-                                run_code(editor_text)
+                                output = run_code(editor_text)
+                                self.output_view.open(screen, clock, output, window)
                                 active = False 
                             elif user_input == "settings":
                                 state = "SETTINGS_NAME"
