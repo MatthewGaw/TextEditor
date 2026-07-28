@@ -99,9 +99,9 @@ def detectkey(events, text, cursor_index, selection_start, undo_stack, screen):
                 cursor_index = move_vertical(text, cursor_index, 1)
 
             elif event.key == pygame.K_TAB:
-                undo(undo_stack, text, cursor_index, selection_start)   # NEW
-                text += "  "
-                cursor_index = len(text)
+                undo(undo_stack, text, cursor_index, selection_start)  
+                text = text[:cursor_index] + "  " + text[cursor_index:]
+                cursor_index += 2
 
     return text, cursor_index, selection_start, undo_stack, openCV
 
