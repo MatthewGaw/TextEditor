@@ -12,10 +12,11 @@ pygame.freetype.init()
 
 logicsize = SCREEN_SIZE
 
-window = Window("Text Editor", size = logicsize, allow_high_dpi = True)
+window = Window("Text Editor", size=logicsize, allow_high_dpi=True, resizable=True)
+window.minimum_size = (200, 200)
 screen = window.get_surface()
 
-scale = screen.get_width() / logicsize[0]
+scale = screen.get_width() / window.size[0]
 
 clock = pygame.time.Clock()
 running = True
@@ -45,6 +46,8 @@ while running:
     for event in events:
         if event.type == pygame.QUIT:
             running = False
+        elif event.type == pygame.WINDOWRESIZED:
+            screen = window.get_surface()
 
     text, cursor_index, selection_start, undo_stack, openCV = detectkey(events, text, cursor_index, selection_start, undostack, screen)
 

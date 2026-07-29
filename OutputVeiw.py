@@ -24,7 +24,8 @@ class OutputView:
             for event in events:
                 if event.type == pygame.QUIT:
                     pygame.quit()
-                    raise SystemExit
+                elif event.type == pygame.WINDOWRESIZED:
+                    screen = window.get_surface()
 
                 elif event.type == pygame.KEYDOWN:
                     if event.key in (pygame.K_ESCAPE, pygame.K_RETURN, pygame.K_KP_ENTER):

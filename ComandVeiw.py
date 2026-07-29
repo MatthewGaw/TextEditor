@@ -29,7 +29,8 @@ class CommandLine:
             for event in events:
                 if event.type == pygame.QUIT:
                     pygame.quit()
-                    raise SystemExit
+                elif event.type == pygame.WINDOWRESIZED:
+                    screen = window.get_surface()
 
                 if event.type == pygame.TEXTINPUT:
                     cmd_text = cmd_text[:cursor_index] + event.text + cmd_text[cursor_index:]
