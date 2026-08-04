@@ -1,5 +1,5 @@
 import pygame
-from Constants import MAIN_FONT_WHITE, SELECTION_COLOR
+from Constants import MAIN_FONT_WHITE, SELECTION_COLOR, CMD_GREY, STATUS_BAR_BACKGROUND, BORDER_COLOR
 
 class Characters:
     def __init__(self, text, cursor_index, selection_start, tokens=None, scale=1.0, scroll_x=0, scroll_y=0):
@@ -19,8 +19,10 @@ class Characters:
         text_x = int(45 * self.scale)
         start_y = int(25 * self.scale)
 
+        status_bar_height = int(24 * self.scale)
+
         viewport_w = screen.get_width()
-        viewport_h = screen.get_height()
+        viewport_h = screen.get_height() - status_bar_height
 
         show_cursor = (pygame.time.get_ticks() // 500) % 2 == 0
 
@@ -110,6 +112,28 @@ class Characters:
         if show_cursor and cursor_pos:
             cx, cy = cursor_pos
             pygame.draw.line(screen, (255, 255, 255), (cx, cy), (cx, cy + line_height), 3)
+
+        self.draw_status_bar(screen, font, cursor_row, cursor_col, status_bar_height)
+
+    def draw_status_bar(self, screen, font, row, col, bar_height):
+        line_height = font.get_sized_height()
+        viewport_w = screen.get_width()
+        viewport_h = screen.get_height()
+
+        bar_rect = pygame.Rect(0, viewport_h - bar_height, viewport_w, bar_height)
+        pygame.draw.rect(screen, STATUS_BAR_BACKGROUND, bar_rect)
+        pygame.draw.line(screen, BORDER_COLOR, (0, bar_rect.y), (viewport_w, bar_rect.y), 1)
+
+        pad_x = int(10 * self.scale)
+        text_y = bar_rect.y + (bar_height - line_height) // 2
+
+        left_surface, _ = font.render(f"Ln {row + 1}, Col {col + 1}", CMD_GREY)
+        screen.blit(left_surface, (pad_x, text_y))
+
+        right_surface, _ = font.render("Esc  Commands", CMD_GREY)
+        right_x = viewport_w - right_surface.get_width() - pad_x
+        screen.blit(right_surface, (right_x, text_y))
+
     def DrawLineTokens(self, screen, font, line, line_start, text_x, current_y):
         if not line:
             return

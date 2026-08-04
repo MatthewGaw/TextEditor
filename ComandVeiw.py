@@ -7,8 +7,18 @@ from Constants import *
 CONSTANTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Constants.py")
 TOKEN_TYPE_NAMES = ("STRING", "COMMENT", "NUMBER", "OP")
 
+COMMAND_HINT = "run   save   open   settings   help"
+
+PROMPTS = {
+    "COMMAND": "> ",
+    "GET_FILENAME": "File Name: ",
+    "GET_PATH": "Path (starts at parent directory): ",
+    "SETTINGS_NAME": "Setting Name: ",
+}
+
+
 class CommandLine:
-    def __init__(self, font, scale = 1.0):
+    def __init__(self, font, scale=1.0):
         self.font = font
         self.scale = scale
         self.output_view = OutputView(font, scale)
@@ -25,7 +35,7 @@ class CommandLine:
 
         while active:
             events = pygame.event.get()
-            
+
             for event in events:
                 if event.type == pygame.QUIT:
                     pygame.quit()
@@ -52,7 +62,7 @@ class CommandLine:
                             if user_input == "run":
                                 output = run_code(editor_text)
                                 self.output_view.open(screen, clock, output, window)
-                                active = False 
+                                active = False
                             elif user_input == "settings":
                                 state = "SETTINGS_NAME"
                             elif user_input == "help":
@@ -87,7 +97,7 @@ class CommandLine:
 
                                     with open(full_path, "w", encoding="utf-8") as f:
                                         f.write(editor_text)
-                                    
+
                                     print(f"File saved successfully to: {full_path}")
                                 except Exception as e:
                                     print(f"Error saving file: {e}")
@@ -100,7 +110,7 @@ class CommandLine:
                                 except Exception as e:
                                     print(f"Error opening file: {e}")
 
-                            active = False  
+                            active = False
 
                         cmd_text = ""
                         cursor_index = 0
@@ -114,51 +124,108 @@ class CommandLine:
             screen.fill(MAIN_BACKGROUND)
 
             if state == "HELP":
-                with open("Help.txt", "r") as f:
-                    help_text = f.read()
-
-                help_lines = help_text.split("\n")
-                line_height = self.font.get_sized_height()
-                start_x = int(10 * self.scale)
-                start_y = int(25 * self.scale)
-
-                for i, line in enumerate(help_lines):
-                    if line:
-                        line_surface, _ = self.font.render(line, CMD_GREY)
-                        screen.blit(line_surface, (start_x, start_y + i * line_height))
-
+                self.draw_help_panel(screen)
             else:
-                if state == "COMMAND":
-                    prompt = "> "
-                elif state == "GET_FILENAME":
-                    prompt = "File Name: "
-                elif state == "GET_PATH":
-                    prompt = "Path (starts at parent directory): "
-                elif state == "SETTINGS_NAME":
-                    prompt = "Setting Name: "
-                elif state == "SETTINGS_VALUE":
+                prompt = PROMPTS.get(state, "> ")
+                if state == "SETTINGS_VALUE":
                     prompt = f"New value for {setting_name}: "
-
-                prompt_surface, prompt_rect = self.font.render(prompt, CMD_GREY)
-                cmd_surface, cmd_rect= self.font.render(cmd_text, MAIN_FONT_WHITE)
-
-                prompt_x = int(10 * self.scale)
-                cmd_x = prompt_x + prompt_surface.get_width()
-                y_pos = int(25 * self.scale)
-
-                screen.blit(prompt_surface, (prompt_x, y_pos))
-                screen.blit(cmd_surface, (cmd_x, y_pos))
-
-                if (pygame.time.get_ticks() // 500) % 2 == 0:
-                    sub_text = cmd_text[:cursor_index]
-                    cx = cmd_x + self.font.get_rect(sub_text).width
-                    line_height = self.font.get_sized_height()
-                    pygame.draw.line(screen, MAIN_FONT_WHITE, (cx, y_pos), (cx, y_pos + line_height), 2)
+                self.draw_command_bar(screen, state, prompt, cmd_text, cursor_index)
 
             window.flip()
             clock.tick(60)
 
         return editor_text
+
+    def draw_command_bar(self, screen, state, prompt, cmd_text, cursor_index):
+        scale = self.scale
+        line_height = self.font.get_sized_height()
+
+        margin_x = int(20 * scale)
+        padding_x = int(14 * scale)
+        padding_y = int(10 * scale)
+        top_y = int(16 * scale)
+        radius = int(8 * scale)
+
+        bar_rect = pygame.Rect(
+            margin_x, top_y,
+            screen.get_width() - 2 * margin_x,
+            line_height + 2 * padding_y,
+        )
+
+        pygame.draw.rect(screen, PANEL_BACKGROUND, bar_rect, border_radius=radius)
+        pygame.draw.rect(screen, BORDER_COLOR, bar_rect, width=1, border_radius=radius)
+
+        prompt_surface, _ = self.font.render(prompt, CMD_GREY)
+        cmd_surface, _ = self.font.render(cmd_text, MAIN_FONT_WHITE)
+
+        text_y = bar_rect.y + (bar_rect.height - line_height) // 2
+        prompt_x = bar_rect.x + padding_x
+        cmd_x = prompt_x + prompt_surface.get_width()
+
+        screen.blit(prompt_surface, (prompt_x, text_y))
+        screen.blit(cmd_surface, (cmd_x, text_y))
+
+        if (pygame.time.get_ticks() // 500) % 2 == 0:
+            sub_text = cmd_text[:cursor_index]
+            cx = cmd_x + self.font.get_rect(sub_text).width
+            pygame.draw.line(screen, MAIN_FONT_WHITE, (cx, text_y), (cx, text_y + line_height), 2)
+
+        if state == "COMMAND":
+            hint_surface, _ = self.font.render(COMMAND_HINT, CMD_GREY)
+            hint_y = bar_rect.bottom + int(8 * scale)
+            screen.blit(hint_surface, (bar_rect.x + padding_x, hint_y))
+
+    def draw_help_panel(self, screen):
+        scale = self.scale
+
+        try:
+            with open("Help.txt", "r") as f:
+                help_text = f.read()
+        except OSError:
+            help_text = "Help.txt not found."
+
+        help_lines = help_text.split("\n")
+        line_height = self.font.get_sized_height()
+
+        margin_x = int(20 * scale)
+        margin_y = int(16 * scale)
+        padding_x = int(16 * scale)
+        padding_y = int(14 * scale)
+        radius = int(8 * scale)
+
+        content_height = len(help_lines) * line_height
+        panel_rect = pygame.Rect(
+            margin_x, margin_y,
+            screen.get_width() - 2 * margin_x,
+            min(content_height + padding_y * 3 + line_height, screen.get_height() - 2 * margin_y),
+        )
+
+        pygame.draw.rect(screen, PANEL_BACKGROUND, panel_rect, border_radius=radius)
+        pygame.draw.rect(screen, BORDER_COLOR, panel_rect, width=1, border_radius=radius)
+
+        title_surface, _ = self.font.render("Help", MAIN_FONT_WHITE)
+        title_y = panel_rect.y + padding_y
+        screen.blit(title_surface, (panel_rect.x + padding_x, title_y))
+
+        sep_y = title_y + line_height + int(6 * scale)
+        pygame.draw.line(
+            screen, BORDER_COLOR,
+            (panel_rect.x + padding_x, sep_y),
+            (panel_rect.right - padding_x, sep_y),
+            1,
+        )
+
+        start_x = panel_rect.x + padding_x
+        start_y = sep_y + int(10 * scale)
+        bottom_limit = panel_rect.bottom - padding_y
+
+        for i, line in enumerate(help_lines):
+            y = start_y + i * line_height
+            if y + line_height > bottom_limit:
+                break
+            if line:
+                line_surface, _ = self.font.render(line, CMD_GREY)
+                screen.blit(line_surface, (start_x, y))
 
     def apply_setting_change(self, setting_name, valueinput):
         try:
