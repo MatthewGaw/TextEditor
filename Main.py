@@ -7,7 +7,8 @@ from ComandVeiw import CommandLine
 from Constants import *
 from TokeniseLogic import tokenize_text
 
-pygame.init()
+pygame.display.init()
+pygame.font.init()
 pygame.freetype.init()
 
 logicsize = SCREEN_SIZE
