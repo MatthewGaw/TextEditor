@@ -27,6 +27,8 @@ text = ""
 cursor_index = 0
 selection_start = None
 
+autoindent = False
+
 undostack = []
 
 scroll_x = 0
@@ -49,7 +51,7 @@ while running:
         elif event.type == pygame.WINDOWRESIZED:
             screen = window.get_surface()
 
-    text, cursor_index, selection_start, undo_stack, openCV = detectkey(events, text, cursor_index, selection_start, undostack, screen)
+    text, cursor_index, selection_start, undo_stack, openCV, autoindent = detectkey(events, text, cursor_index, selection_start, undostack, screen, autoindent)
 
     if text != last_tokenized_text:
         cached_tokens = tokenize_text(text)

@@ -2,7 +2,7 @@ import pygame
 import pyperclip
 from Constants import UNDO_LIMIT
 
-def detectkey(events, text, cursor_index, selection_start, undo_stack, screen):
+def detectkey(events, text, cursor_index, selection_start, undo_stack, screen, autoindent):
     openCV = False
     
     for event in events:
@@ -67,8 +67,12 @@ def detectkey(events, text, cursor_index, selection_start, undo_stack, screen):
                 if selection_start is not None:
                     text, cursor_index = delete_selection(text, cursor_index, selection_start)
                     selection_start = None
-                text = text[:cursor_index] + "\n" + text[cursor_index:]
-                cursor_index += 1
+                if autoindent == True:
+                    text = text[:cursor_index] + "\n  " + text[cursor_index:]
+                    cursor_index += 3    
+                else:
+                    text = text[:cursor_index] + "\n" + text[cursor_index:]
+                    cursor_index += 1
 
             elif event.key == pygame.K_LEFT:
                 if shift_hold and selection_start is None:
@@ -103,7 +107,13 @@ def detectkey(events, text, cursor_index, selection_start, undo_stack, screen):
                 text = text[:cursor_index] + "  " + text[cursor_index:]
                 cursor_index += 2
 
-    return text, cursor_index, selection_start, undo_stack, openCV
+            elif event.unicode == ":":
+                autoindent = True
+
+            if text.endswith("\n") and not text.endswith("\n  "):
+                autoindent = False
+
+    return text, cursor_index, selection_start, undo_stack, openCV, autoindent
 
 def delete_selection(text, cursor_index, selection_start):
     start, end = sorted((selection_start, cursor_index))
