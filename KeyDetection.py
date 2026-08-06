@@ -1,8 +1,12 @@
+"""
+Change to a system where it input the number of tabs based of the line before and if there is a colon
+"""
+
 import pygame
 import pyperclip
 from Constants import UNDO_LIMIT
 
-def detectkey(events, text, cursor_index, selection_start, undo_stack, screen, autoindent):
+def detectkey(events, text, cursor_index, selection_start, undo_stack, screen):
     openCV = False
     
     for event in events:
@@ -67,12 +71,9 @@ def detectkey(events, text, cursor_index, selection_start, undo_stack, screen, a
                 if selection_start is not None:
                     text, cursor_index = delete_selection(text, cursor_index, selection_start)
                     selection_start = None
-                if autoindent == True:
-                    text = text[:cursor_index] + "\n  " + text[cursor_index:]
-                    cursor_index += 3    
-                else:
-                    text = text[:cursor_index] + "\n" + text[cursor_index:]
-                    cursor_index += 1
+                indent = auto_indent(text, cursor_index)
+                text = text[:cursor_index] + "\n" + indent + text[cursor_index:]
+                cursor_index += 1 + len(indent)
 
             elif event.key == pygame.K_LEFT:
                 if shift_hold and selection_start is None:
@@ -107,13 +108,8 @@ def detectkey(events, text, cursor_index, selection_start, undo_stack, screen, a
                 text = text[:cursor_index] + "  " + text[cursor_index:]
                 cursor_index += 2
 
-            elif event.unicode == ":":
-                autoindent = True
 
-            if text.endswith("\n") and not text.endswith("\n  "):
-                autoindent = False
-
-    return text, cursor_index, selection_start, undo_stack, openCV, autoindent
+    return text, cursor_index, selection_start, undo_stack, openCV
 
 def delete_selection(text, cursor_index, selection_start):
     start, end = sorted((selection_start, cursor_index))
@@ -145,3 +141,18 @@ def move_vertical(text, cursor_index, direction):
         return new_index
         
     return cursor_index
+
+def auto_indent(text, cursor_index):
+    textbeforecursor =  text[:cursor_index]
+    lines = textbeforecursor.split("\n")
+    if not lines:
+        return ""
+
+    last_line = lines[-1]
+    frontspaces = len(last_line) - len(last_line.lstrip("  "))
+    indent = " " * frontspaces
+
+    if last_line.strip().endswith(":"):
+        indent += "  "
+
+    return indent
