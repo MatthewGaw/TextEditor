@@ -1,7 +1,3 @@
-"""
-Change to a system where it input the number of tabs based of the line before and if there is a colon
-"""
-
 import pygame
 import pyperclip
 from Constants import UNDO_LIMIT
@@ -13,6 +9,7 @@ def detectkey(events, text, cursor_index, selection_start, undo_stack, screen):
         mods = pygame.key.get_mods()
         shift_hold = mods & pygame.KMOD_SHIFT
         cmd_held = mods & pygame.KMOD_META #FOR WINDOWS/LINUX USERS: cange to KMOD_CTRL for it to work
+        option_held = mods & pygame.KMOD_ALT
 
         if event.type == pygame.TEXTINPUT:
             undo(undo_stack, text, cursor_index, selection_start)
@@ -80,28 +77,36 @@ def detectkey(events, text, cursor_index, selection_start, undo_stack, screen):
                     selection_start = cursor_index
                 elif not shift_hold:
                     selection_start = None
-                cursor_index = max(0, cursor_index - 1)
+                elif option_held:
+                    cursor_index = word_left(text, cursor_index)
+                else:
+                    cursor_index = max(0, cursor_index - 1)
 
             elif event.key == pygame.K_RIGHT:
                 if shift_hold and selection_start is None:
                     selection_start = cursor_index
                 elif not shift_hold:
                     selection_start = None
-                cursor_index = min(len(text), cursor_index + 1)
+                elif option_held:
+                    cursor_index = word_right(text, cursor_index)
+                else:
+                    cursor_index = min(len(text), cursor_index + 1)
 
             elif event.key == pygame.K_UP:
                 if shift_hold and selection_start is None:
                     selection_start = cursor_index
                 elif not shift_hold:
                     selection_start = None
-                cursor_index = move_vertical(text, cursor_index, -1)
+                else:
+                    cursor_index = move_vertical(text, cursor_index, -1)
 
             elif event.key == pygame.K_DOWN:
                 if shift_hold and selection_start is None:
                     selection_start = cursor_index
                 elif not shift_hold:
                     selection_start = None
-                cursor_index = move_vertical(text, cursor_index, 1)
+                else:
+                    cursor_index = move_vertical(text, cursor_index, 1)
 
             elif event.key == pygame.K_TAB:
                 undo(undo_stack, text, cursor_index, selection_start)  
@@ -156,3 +161,22 @@ def auto_indent(text, cursor_index):
         indent += "  "
 
     return indent
+
+def word_left(text, cursor_index):
+    if cursor_index == 0:
+        return 0
+    while cursor_index > 0 and text[cursor_index - 1].isspace():
+        cursor_index -= 1
+    while cursor_index > 0 and not text[cursor_index - 1].isspace():
+        cursor_index -= 1
+    return cursor_index
+
+def word_right(text, cursor_index):
+    length = len(text)
+    if cursor_index == length:
+        return length
+    while cursor_index < length and not text[cursor_index].isspace():
+        cursor_index += 1
+    while cursor_index < length and text[cursor_index].isspace():
+        cursor_index += 1
+    return cursor_index
