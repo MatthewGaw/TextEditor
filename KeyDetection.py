@@ -2,7 +2,7 @@ import pygame
 import pyperclip
 from Constants import UNDO_LIMIT
 
-def mouse_click(pos, text, font, scroll_x, scroll_y, scale):
+def mouse_click(pos, text, font, scroll_x, scroll_y, scale, top_offset=0):
     mx, my = pos
     mx *= scale
     my *= scale
@@ -10,7 +10,7 @@ def mouse_click(pos, text, font, scroll_x, scroll_y, scale):
     line_height = font.get_sized_height()
 
     text_x = int(45 * scale)
-    start_y = int(25 * scale)
+    start_y = int(25 * scale) + top_offset
 
     doc_x = mx + scroll_x - text_x
     doc_y = my + scroll_y - start_y
@@ -45,7 +45,7 @@ def mouse_click(pos, text, font, scroll_x, scroll_y, scale):
         
     return current_char_count + col
 
-def detectkey(events, text, cursor_index, selection_start, undo_stack, screen, scroll_x, scroll_y, font, scale, is_dragging):
+def detectkey(events, text, cursor_index, selection_start, undo_stack, screen, scroll_x, scroll_y, font, scale, is_dragging, top_offset=0):
     openCV = False
     
     for event in events:
@@ -142,7 +142,7 @@ def detectkey(events, text, cursor_index, selection_start, undo_stack, screen, s
 
         elif event.type == pygame.MOUSEBUTTONDOWN:
             if event.button == 1:
-                clicked_index = mouse_click(event.pos, text, font, scroll_x, scroll_y, scale)
+                clicked_index = mouse_click(event.pos, text, font, scroll_x, scroll_y, scale, top_offset)
                 if shift_hold:
                     if selection_start is None: selection_start = cursor_index
                     cursor_index = clicked_index
@@ -159,7 +159,7 @@ def detectkey(events, text, cursor_index, selection_start, undo_stack, screen, s
 
     if is_dragging:
         mouse_pos = pygame.mouse.get_pos()
-        cursor_index = mouse_click(mouse_pos, text, font, scroll_x, scroll_y, scale)
+        cursor_index = mouse_click(mouse_pos, text, font, scroll_x, scroll_y, scale, top_offset)
 
     return text, cursor_index, selection_start, undo_stack, openCV, is_dragging
 

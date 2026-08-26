@@ -23,7 +23,7 @@ class CommandLine:
         self.scale = scale
         self.output_view = OutputView(font, scale)
 
-    def open(self, screen, clock, editor_text, window):
+    def open(self, screen, clock, editor_text, window, tab=None):
         cmd_text = ""
         cursor_index = 0
         active = True
@@ -98,6 +98,11 @@ class CommandLine:
                                     with open(full_path, "w", encoding="utf-8") as f:
                                         f.write(editor_text)
 
+                                    if tab is not None:
+                                        tab.file_name = file_name
+                                        tab.file_path = file_path
+                                        tab.dirty = False
+
                                     print(f"File saved successfully to: {full_path}")
                                 except Exception as e:
                                     print(f"Error saving file: {e}")
@@ -106,6 +111,12 @@ class CommandLine:
                                 try:
                                     with open(full_path, "r", encoding="utf-8") as f:
                                         editor_text = f.read()
+
+                                    if tab is not None:
+                                        tab.file_name = file_name
+                                        tab.file_path = file_path
+                                        tab.dirty = False
+
                                     print(f"File opened successfully from: {full_path}")
                                 except Exception as e:
                                     print(f"Error opening file: {e}")

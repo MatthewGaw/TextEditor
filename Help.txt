@@ -1,3 +1,11 @@
+Tabs:
+    cmd+t - new tab
+    cmd+w - close current tab
+    cmd+1 -> cmd+9 - jump to tab by position
+    click a tab - switch to it
+    click "x" on a tab - close it
+    click "+" - new tab
+
 Command Tools:
 run - runs the code in the editor
 save - save the file to a path with file name

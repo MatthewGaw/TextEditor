@@ -2,7 +2,7 @@ import pygame
 from Constants import MAIN_FONT_WHITE, SELECTION_COLOR, CMD_GREY, STATUS_BAR_BACKGROUND, BORDER_COLOR
 
 class Characters:
-    def __init__(self, text, cursor_index, selection_start, tokens=None, scale=1.0, scroll_x=0, scroll_y=0):
+    def __init__(self, text, cursor_index, selection_start, tokens=None, scale=1.0, scroll_x=0, scroll_y=0, top_offset=0):
         self.text = text
         self.cursor_index = cursor_index
         self.selection_start = selection_start
@@ -10,6 +10,7 @@ class Characters:
         self.scale = scale
         self.scroll_x = scroll_x
         self.scroll_y = scroll_y
+        self.top_offset = top_offset
 
     def draw(self, screen, font):
         line_height = font.get_sized_height()
@@ -17,7 +18,7 @@ class Characters:
 
         gutter_x = int(10 * self.scale)
         text_x = int(45 * self.scale)
-        start_y = int(25 * self.scale)
+        start_y = int(25 * self.scale) + self.top_offset
 
         status_bar_height = int(24 * self.scale)
 
