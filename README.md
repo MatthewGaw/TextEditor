@@ -1,42 +1,32 @@
 # TextEditor
 
-A lightweight Python code editor built with `pygame-ce`. Features live syntax highlighting, an in-app command console for running/saving/opening code, and fully configurable colors and behavior.
+A lightweight Python code editor built with `pygame-ce`. Live syntax highlighting, tabbed editing, an in-app command console for running/saving/opening code, and fully configurable colors and behavior.
 
 ## Features
 
-- **Syntax highlighting** — strings, comments, numbers, operators, and keywords are colored live as you type (powered by Python's built-in `tokenize` module).
-- **Run code in-place** — execute the contents of the editor in a sandboxed subprocess and view stdout/stderr in a dedicated, scrollable output screen.
+- **Tabbed editing** — work on multiple files at once; each tab keeps its own text, cursor, undo history, and scroll position.
+- **Syntax highlighting** — strings, comments, numbers, operators, and keywords are colored live as you type.
+- **Run code in-place** — execute the editor's contents in a sandboxed subprocess and view stdout/stderr in a scrollable output screen.
 - **Save & open files** — save your work or load an existing `.py` file without leaving the editor.
-- **Command View** — press `Esc` to open a command console (`run`, `save`, `open`, `settings`, `help`) instead of hunting through menus.
-- **In-app settings editor** — change colors, font size, window size, undo limit, and run timeout directly from the Command View — changes are written straight into `Constants.py`.
-- **Built-in help panel** — type `help` in the Command View for a full list of commands and settings.
-- **Full text editing toolkit** — copy, cut, paste, select all, and multi-level undo.
-- **auto-indent** — new lines inherit the previous line's indentation and automatically indent further after a line ending in `:`.
-- **Word-jump navigation** — hold `Option`/`Alt` with the arrow keys to jump word-by-word.
-- **Selection support** — `Shift` + arrow keys to select text, with visual highlighting.
-- **Line numbers & status bar** — always know where your cursor is (`Ln`, `Col`).
-- **Smooth scrolling viewport** — the view follows your cursor both horizontally and vertically as you type or navigate.
-- **Resizable window** — drag the edges (or use a tool like Rectangle) to resize; the UI scales with the window.
+- **Command View** — press `Esc` to open a command console (`run`, `save`, `open`, `settings`, `help`).
+- **In-app settings editor** — change colors, font size, window size, undo limit, and run timeout — written straight into `Constants.py`.
+- **Full text editing toolkit** — copy, cut, paste, select all, click-to-position, click-drag selection, and multi-level undo.
+- **Auto-indent** — new lines inherit the previous line's indentation and indent further after a line ending in `:`.
+- **Word-jump navigation** — `Option`/`Alt` + arrow keys to jump word-by-word.
+- **Line numbers & status bar**, smooth scrolling, and a resizable, scaling UI.
 
 ## Requirements
 
-This project requires `pygame-ce` — **not** standard `pygame`, as the two packages conflict. Any existing `pygame` code will still run normally under `pygame-ce`, and it's still imported as `import pygame`.
-
-### Install
+This project requires `pygame-ce` — **not** standard `pygame`, as the two packages conflict. It's still imported as `import pygame`.
 
 ```bash
+pip uninstall pygame   # if previously installed
 pip install pygame-ce pyperclip
-```
-
-### Uninstall previous pygame (if installed)
-
-```bash
-pip uninstall pygame
 ```
 
 ## Windows / Linux Setup
 
-By default, keyboard shortcuts use the macOS `⌘` (Cmd) key. If you're on Windows or Linux, open `KeyDetection.py` and change:
+Shortcuts default to the macOS `⌘` (Cmd) key. On Windows/Linux, open `KeyDetection.py` and `Main.py` and change:
 
 ```python
 cmd_held = mods & pygame.KMOD_META
@@ -48,96 +38,58 @@ to:
 cmd_held = mods & pygame.KMOD_CTRL
 ```
 
-This is called out in a comment at the top of the file as well.
-
 ## Usage
-
-Run the editor with:
 
 ```bash
 python Main.py
 ```
 
-### Editing
-
-Editing works like most standard text editors:
-
 | Action | macOS | Windows / Linux |
 |---|---|---|
-| Copy | `⌘ + C` | `Ctrl + C` |
-| Paste | `⌘ + V` | `Ctrl + V` |
-| Cut | `⌘ + X` | `Ctrl + X` |
-| Select All | `⌘ + A` | `Ctrl + A` |
-| Undo | `⌘ + Z` | `Ctrl + Z` |
-| Select text | `Shift` + Arrow Key | `Shift` + Arrow Key |
-| Jump by word | `Option` + Arrow Key | `Alt` + Arrow Key |
-| Move by line | `Up` / `Down` Arrow | `Up` / `Down` Arrow |
+| Copy / Paste / Cut | `⌘C` / `⌘V` / `⌘X` | `Ctrl+C` / `Ctrl+V` / `Ctrl+X` |
+| Select all | `⌘A` | `Ctrl+A` |
+| Undo | `⌘Z` | `Ctrl+Z` |
+| Select text | `Shift` + Arrow | `Shift` + Arrow |
+| Jump by word | `Option` + Arrow | `Alt` + Arrow |
 | New line (auto-indent) | `Enter` | `Enter` |
 | Indent | `Tab` | `Tab` |
+| Click | Move cursor | Move cursor |
+| Click + drag | Select text | Select text |
+| New tab | `⌘T` | `Ctrl+T` |
+| Close tab | `⌘E` | `Ctrl+E` |
+| Jump to tab 1-9 | `⌘1` – `⌘9` | `Ctrl+1` – `Ctrl+9` |
+
+Tabs can also be clicked to switch, closed via their `x`, and created via the `+` button in the tab bar.
 
 The window is scalable — drag from any edge, or use a window-management tool like Rectangle.
 
 ## Command View
 
-Press `Esc` at any time to open the **Command View**. Commands are typed in lowercase; settings names should be written in uppercase with underscores between words (matching their names in `Constants.py`).
-
-Type `help` inside the Command View to see the full command and settings reference at any time.
-
-### Commands
+Press `Esc` to open the Command View. Commands are lowercase; setting names are uppercase with underscores (matching `Constants.py`). Type `help` inside it for the full reference.
 
 | Command | Description |
 |---|---|
-| `run` | Runs the code currently in the editor in a separate process and opens a scrollable output screen showing stdout/stderr. Has a configurable timeout (`RUN_TIMEOUT`). |
-| `save` | Prompts for a file name, then a save path, and writes the current editor contents to disk. |
-| `open` | Prompts for a file name, then a path, and loads that file's contents into the editor. |
-| `settings` | Switches to the settings editor — prompts for a setting name, then its new value, and writes the change directly into `Constants.py`. |
-| `help` | Displays the contents of `Help.txt` in a scrollable panel. |
+| `run` | Runs the editor contents in a separate process; opens a scrollable output screen (stdout/stderr). Configurable via `RUN_TIMEOUT`. |
+| `save` | Prompts for a file name and path, writes the current tab's contents to disk. |
+| `open` | Prompts for a file name and path, loads that file into the current tab. |
+| `settings` | Prompts for a setting name and value, writes the change into `Constants.py`. |
+| `help` | Displays `Help.txt` in a scrollable panel. |
 
-### Running Code
+Paths are resolved starting at the **parent directory** of the project — e.g. you could save anywhere inside the surrounding Python folder.
 
-Type `run` in the Command View. This opens a new screen displaying the program's output (stdout and stderr combined). Use `Up`/`Down` to scroll, and `Esc` or `Enter` to close and return to editing.
-
-### Saving & Opening Files
-
-Type `save` or `open`, then enter the file name followed by the destination/source path. Paths are resolved starting at the **parent directory** of the project.
-
-![Example save location](ExampleSaveLocation.png)
-
-For example, you could save anywhere inside the surrounding Python folder.
-
-### Changing Settings
-
-Type `settings`, then the name of the setting you'd like to change, followed by its new value. Available settings (see `Constants.py`):
-
-- `MAIN_BACKGROUND`
-- `MAIN_FONT_WHITE`
-- `MAIN_FONT_SIZE`
-- `SCREEN_SIZE`
-- `CMD_GREY`
-- `SELECTION_COLOR`
-- `UNDO_LIMIT`
-- `RUN_TIMEOUT`
-
-**Text/token colors** (the `tokenize.` prefix can be dropped when entering the setting name):
-
-- `STRING`
-- `COMMENT`
-- `NUMBER`
-- `OP`
-- `KEYWORD_COLOR`
-
-Changes are saved directly to `Constants.py` and take effect the next time the editor is launched.
+Available settings: `MAIN_BACKGROUND`, `MAIN_FONT_WHITE`, `MAIN_FONT_SIZE`, `SCREEN_SIZE`, `CMD_GREY`, `SELECTION_COLOR`, `UNDO_LIMIT`, `RUN_TIMEOUT`, plus token colors `STRING`, `COMMENT`, `NUMBER`, `OP`, `KEYWORD_COLOR` (the `tokenize.` prefix can be dropped). Changes take effect on next launch.
 
 ## Project Structure
 
 | File | Purpose |
 |---|---|
-| `Main.py` | Application entry point — sets up the window, event loop, and ties everything together. |
-| `Letters.py` | Renders text, the cursor, selections, syntax-highlighted tokens, line numbers, and the status bar. |
-| `KeyDetection.py` | Handles all keyboard input: typing, shortcuts, navigation, selection, and undo. |
-| `ComandVeiw.py` | The Command View overlay — `run`, `save`, `open`, `settings`, and `help` flows. |
-| `OutputVeiw.py` | Displays the output of `run`, with scrolling support. |
-| `Runner.py` | Executes editor code in a sandboxed subprocess and captures its output. |
-| `TokeniseLogic.py` | Tokenizes editor text using Python's `tokenize` module to drive syntax highlighting. |
-| `Constants.py` | All configurable values — colors, sizes, limits, and timeouts. |
+| `Main.py` | Application entry point — window, event loop, and tab management. |
+| `Tabs.py` | Tab and tab-bar model — per-tab state, rendering, and click handling. |
+| `Letters.py` | Renders text, cursor, selections, syntax-highlighted tokens, line numbers, and status bar. |
+| `KeyDetection.py` | Handles keyboard/mouse input: typing, shortcuts, navigation, selection, undo. |
+| `ComandVeiw.py` | Command View overlay — `run`, `save`, `open`, `settings`, `help` flows. |
+| `OutputVeiw.py` | Displays `run` output, with scrolling support. |
+| `Runner.py` | Executes editor code in a sandboxed subprocess and captures output. |
+| `TokeniseLogic.py` | Tokenizes editor text via Python's `tokenize` module for syntax highlighting. |
+| `Constants.py` | All configurable values — colors, sizes, limits, timeouts. |
 | `Help.txt` | Plain-text reference shown by the `help` command. |
