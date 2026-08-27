@@ -1,4 +1,6 @@
 import os
+import subprocess
+import sys
 import pygame
 from Runner import run_code
 from OutputVeiw import OutputView
@@ -84,28 +86,23 @@ class CommandLine:
                                 if not user_input.endswith(".py"):
                                     user_input += ".py"
                                 file_name = user_input
-                                state = "GET_PATH"
+
+                                if action == "save":
+                                    full_path = self.choose_save_path(file_name)
+                                    if full_path:
+                                        self.save_to_path(full_path, editor_text, tab)
+                                        active = False
+                                    else:
+                                        state = "GET_PATH"
+                                else:
+                                    state = "GET_PATH"
 
                         elif state == "GET_PATH":
                             file_path = user_input if user_input else "."
                             full_path = os.path.join(file_path, file_name)
 
                             if action == "save":
-                                try:
-                                    if file_path != "." and not os.path.exists(file_path):
-                                        os.makedirs(file_path)
-
-                                    with open(full_path, "w", encoding="utf-8") as f:
-                                        f.write(editor_text)
-
-                                    if tab is not None:
-                                        tab.file_name = file_name
-                                        tab.file_path = file_path
-                                        tab.dirty = False
-
-                                    print(f"File saved successfully to: {full_path}")
-                                except Exception as e:
-                                    print(f"Error saving file: {e}")
+                                self.save_to_path(full_path, editor_text, tab)
 
                             elif action == "open":
                                 try:
@@ -237,6 +234,46 @@ class CommandLine:
             if line:
                 line_surface, _ = self.font.render(line, CMD_GREY)
                 screen.blit(line_surface, (start_x, y))
+
+    def choose_save_path(self, default_name):
+        if sys.platform != "darwin":
+            return None
+
+        script = (
+            f'POSIX path of (choose file name with prompt "Save File" '
+            f'default name "{default_name}")'
+        )
+        try:
+            result = subprocess.run(
+                ["osascript", "-e", script],
+                capture_output=True, text=True, timeout=120,
+            )
+        except Exception:
+            return None
+
+        if result.returncode != 0:
+            return None
+
+        path = result.stdout.strip()
+        return path if path else None
+
+    def save_to_path(self, full_path, editor_text, tab):
+        try:
+            dir_path = os.path.dirname(full_path)
+            if dir_path and not os.path.exists(dir_path):
+                os.makedirs(dir_path)
+
+            with open(full_path, "w", encoding="utf-8") as f:
+                f.write(editor_text)
+
+            if tab is not None:
+                tab.file_name = os.path.basename(full_path)
+                tab.file_path = os.path.dirname(full_path)
+                tab.dirty = False
+
+            print(f"File saved successfully to: {full_path}")
+        except Exception as e:
+            print(f"Error saving file: {e}")
 
     def apply_setting_change(self, setting_name, valueinput):
         try:
