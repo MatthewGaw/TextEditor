@@ -142,6 +142,11 @@ class CommandLine:
             window.flip()
             clock.tick(60)
 
+        # Discard any buffered key-repeat events (e.g. a held Enter key that
+        # triggered the save/open above) so they don't leak into the main
+        # editor loop and get inserted as text once this dialog closes.
+        pygame.event.clear(eventtype=[pygame.KEYDOWN, pygame.TEXTINPUT])
+
         return editor_text
 
     def draw_command_bar(self, screen, state, prompt, cmd_text, cursor_index):
