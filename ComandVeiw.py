@@ -9,7 +9,7 @@ from Constants import *
 CONSTANTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Constants.py")
 TOKEN_TYPE_NAMES = ("STRING", "COMMENT", "NUMBER", "OP")
 
-COMMAND_HINT = "run   save   open   settings   help"
+COMMAND_HINT = "run   save   save as   open   settings   help"
 
 PROMPTS = {
     "COMMAND": "> ",
@@ -25,13 +25,14 @@ class CommandLine:
         self.scale = scale
         self.output_view = OutputView(font, scale)
 
-    def open(self, screen, clock, editor_text, window, tab=None):
+    def open(self, screen, clock, editor_text, window, tab=None,
+              initial_state="COMMAND", initial_action=""):
         cmd_text = ""
         cursor_index = 0
         active = True
 
-        state = "COMMAND"
-        action = ""
+        state = initial_state
+        action = initial_action
         file_name = ""
         setting_name = ""
 
@@ -70,7 +71,14 @@ class CommandLine:
                             elif user_input == "help":
                                 state = "HELP"
                             elif user_input == "save":
-                                action = user_input
+                                if self.quick_save(editor_text, tab):
+                                    active = False
+                                else:
+                                    action = "save"
+                                    state = "GET_FILENAME"
+
+                            elif user_input == "save as":
+                                action = "save"
                                 state = "GET_FILENAME"
 
                             elif user_input == "open":
@@ -308,6 +316,14 @@ class CommandLine:
             print(f"Error opening file: {e}")
             return None
 
+    def quick_save(self, editor_text, tab):
+        if tab is None or not tab.has_been_saved or not tab.file_name:
+            return False
+
+        full_path = os.path.join(tab.file_path, tab.file_name)
+        self.save_to_path(full_path, editor_text, tab)
+        return True
+
     def save_to_path(self, full_path, editor_text, tab):
         try:
             dir_path = os.path.dirname(full_path)
@@ -321,6 +337,7 @@ class CommandLine:
                 tab.file_name = os.path.basename(full_path)
                 tab.file_path = os.path.dirname(full_path)
                 tab.dirty = False
+                tab.has_been_saved = True
 
             print(f"File saved successfully to: {full_path}")
         except Exception as e:

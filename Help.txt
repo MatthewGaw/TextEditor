@@ -6,9 +6,14 @@ Tabs:
     click "x" on a tab - close it
     click "+" - new tab
 
+    cmd+s - save. if this tab has already been saved once, saves straight
+    back to that same file/path with no dialog. otherwise behaves like the
+    save command below.
+
 Command Tools:
 run - runs the code in the editor
-save - save the file. on macOS this opens a native Finder save panel to pick the location; if unavailable it falls back to typing a path
+save - save the file. the first time, on macOS this opens a native Finder save panel to pick the location (falls back to typing a path if unavailable); after that, save just writes back to the same path/name with no dialog
+save as - always opens the save dialog (or the typed path fallback), even if the file has already been saved before, so you can change the name or path
 open - opens a file. on macOS this opens a native Finder open panel right away; if unavailable it falls back to typing a path and file name (do not put the file name in to the path)
 settings - changes to the setting change veiw. listed below are the settings avlable to change (can also be seen in Constants.py):
     MAIN_BACKGROUND

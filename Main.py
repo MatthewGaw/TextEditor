@@ -101,6 +101,18 @@ while running:
                     active_index = target
                 continue
 
+            if cmd_held and event.key == pygame.K_s:
+                save_tab = tabs[active_index]
+                if not CV.quick_save(save_tab.text, save_tab):
+                    save_tab.text = CV.open(
+                        screen, clock, save_tab.text, window, tab=save_tab,
+                        initial_state="GET_FILENAME", initial_action="save",
+                    )
+                    save_tab.cursor_index = len(save_tab.text)
+                    save_tab.selection_start = None
+                    save_tab.last_tokenized_text = None
+                continue
+
         forwarded_events.append(event)
 
     active_tab = tabs[active_index]

@@ -32,6 +32,7 @@ class Tab:
         self.file_name = file_name
         self.file_path = file_path
         self.dirty = False
+        self.has_been_saved = file_name is not None
 
     @property
     def label(self):

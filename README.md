@@ -97,6 +97,7 @@ python Main.py
 | New tab | `⌘T` | `Ctrl+T` |
 | Close tab | `⌘E` | `Ctrl+E` |
 | Jump to tab 1-9 | `⌘1` – `⌘9` | `Ctrl+1` – `Ctrl+9` |
+| Save | `⌘S` | `Ctrl+S` |
 
 Tabs can also be clicked to switch, closed via their `x`, and created via the `+` button in the tab bar.
 
@@ -109,7 +110,8 @@ Press `Esc` to open the Command View. Commands are lowercase; setting names are 
 | Command | Description |
 |---|---|
 | `run` | Runs the editor contents in a separate process; opens a scrollable output screen (stdout/stderr). Configurable via `RUN_TIMEOUT`. |
-| `save` | Prompts for a file name, then (on macOS) opens a native Finder save panel to pick the location and writes the current tab's contents to disk. Falls back to typing a path if the panel is unavailable or cancelled. |
+| `save` | The first time, prompts for a file name then (on macOS) opens a native Finder save panel to pick the location. After that, writes straight back to the same path/name with no prompt — same as `⌘S`. |
+| `save as` | Always opens the save prompt/panel, even if the tab has already been saved, so you can pick a different name or location. |
 | `open` | On macOS, opens a native Finder open panel right away and loads the chosen file into the current tab. Falls back to prompting for a file name and path if the panel is unavailable or cancelled. |
 | `settings` | Prompts for a setting name and value, writes the change into `Constants.py`. |
 | `help` | Displays `Help.txt` in a scrollable panel. |
