@@ -69,9 +69,20 @@ class CommandLine:
                                 state = "SETTINGS_NAME"
                             elif user_input == "help":
                                 state = "HELP"
-                            elif user_input in ("save", "open"):
+                            elif user_input == "save":
                                 action = user_input
                                 state = "GET_FILENAME"
+
+                            elif user_input == "open":
+                                action = user_input
+                                full_path = self.choose_open_path()
+                                if full_path:
+                                    opened_text = self.open_from_path(full_path, tab)
+                                    if opened_text is not None:
+                                        editor_text = opened_text
+                                    active = False
+                                else:
+                                    state = "GET_FILENAME"
 
                         elif state == "SETTINGS_NAME":
                             setting_name = user_input
@@ -261,6 +272,41 @@ class CommandLine:
 
         path = result.stdout.strip()
         return path if path else None
+
+    def choose_open_path(self):
+        if sys.platform != "darwin":
+            return None
+
+        script = 'POSIX path of (choose file with prompt "Open File")'
+        try:
+            result = subprocess.run(
+                ["osascript", "-e", script],
+                capture_output=True, text=True, timeout=120,
+            )
+        except Exception:
+            return None
+
+        if result.returncode != 0:
+            return None
+
+        path = result.stdout.strip()
+        return path if path else None
+
+    def open_from_path(self, full_path, tab):
+        try:
+            with open(full_path, "r", encoding="utf-8") as f:
+                text = f.read()
+
+            if tab is not None:
+                tab.file_name = os.path.basename(full_path)
+                tab.file_path = os.path.dirname(full_path)
+                tab.dirty = False
+
+            print(f"File opened successfully from: {full_path}")
+            return text
+        except Exception as e:
+            print(f"Error opening file: {e}")
+            return None
 
     def save_to_path(self, full_path, editor_text, tab):
         try:

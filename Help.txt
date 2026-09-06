@@ -9,7 +9,7 @@ Tabs:
 Command Tools:
 run - runs the code in the editor
 save - save the file. on macOS this opens a native Finder save panel to pick the location; if unavailable it falls back to typing a path
-open - opens a file form the designated path and file name (do not put the file name in to the path)
+open - opens a file. on macOS this opens a native Finder open panel right away; if unavailable it falls back to typing a path and file name (do not put the file name in to the path)
 settings - changes to the setting change veiw. listed below are the settings avlable to change (can also be seen in Constants.py):
     MAIN_BACKGROUND
     MAIN_FONT_WHITE

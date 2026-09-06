@@ -38,16 +38,17 @@ to:
 cmd_held = mods & pygame.KMOD_CTRL
 ```
 
-### Native save dialog
+### Native save & open dialogs
 
-The `save` command opens a native file-save panel by shelling out to `osascript`
-(`ComandVeiw.py`, `choose_save_path`), which only exists on macOS. On other
-platforms `choose_save_path` returns `None` and the editor automatically falls
-back to the original type-a-path prompt — no changes are required for it to work.
+The `save` and `open` commands open native Finder panels by shelling out to
+`osascript` (`ComandVeiw.py`, `choose_save_path` and `choose_open_path`), which
+only exists on macOS. On other platforms both return `None` and the editor
+automatically falls back to the original type-a-path prompt — no changes are
+required for it to work.
 
-If you'd like a native save dialog on Windows/Linux too, replace the body of
-`choose_save_path` in `ComandVeiw.py` with a cross-platform file dialog, e.g.
-using `tkinter`:
+If you'd like native dialogs on Windows/Linux too, replace the bodies of
+`choose_save_path`/`choose_open_path` in `ComandVeiw.py` with a cross-platform
+file dialog, e.g. using `tkinter`:
 
 ```python
 def choose_save_path(self, default_name):
@@ -60,6 +61,16 @@ def choose_save_path(self, default_name):
         initialfile=default_name,
         defaultextension=".py",
     )
+    root.destroy()
+    return path or None
+
+def choose_open_path(self):
+    import tkinter as tk
+    from tkinter import filedialog
+
+    root = tk.Tk()
+    root.withdraw()
+    path = filedialog.askopenfilename(defaultextension=".py")
     root.destroy()
     return path or None
 ```
@@ -99,7 +110,7 @@ Press `Esc` to open the Command View. Commands are lowercase; setting names are 
 |---|---|
 | `run` | Runs the editor contents in a separate process; opens a scrollable output screen (stdout/stderr). Configurable via `RUN_TIMEOUT`. |
 | `save` | Prompts for a file name, then (on macOS) opens a native Finder save panel to pick the location and writes the current tab's contents to disk. Falls back to typing a path if the panel is unavailable or cancelled. |
-| `open` | Prompts for a file name and path, loads that file into the current tab. |
+| `open` | On macOS, opens a native Finder open panel right away and loads the chosen file into the current tab. Falls back to prompting for a file name and path if the panel is unavailable or cancelled. |
 | `settings` | Prompts for a setting name and value, writes the change into `Constants.py`. |
 | `help` | Displays `Help.txt` in a scrollable panel. |
 
